@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="App_Xamarin.Views.TaskDetailPage"
+             Title="Detalle de Tarea"
+             BackgroundColor="{StaticResource AppBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            
+            <!-- Encabezado Visual -->
+            <VerticalStackLayout Spacing="4" Margin="0,10,0,10">
+                <Label x:Name="TitleHeaderLabel"
+                       Text="Agregar Tarea"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}" />
+                <Label Text="Organiza tu día agregando o modificando los detalles de tu actividad."
+                       FontSize="13"
+                       TextColor="{StaticResource Gray500}" />
+            </VerticalStackLayout>
+
+            <!-- Formulario de Entrada -->
+            <Border StrokeShape="RoundRectangle 12"
+                    StrokeThickness="1"
+                    Stroke="#E2E8F0"
+                    BackgroundColor="{StaticResource CardBackground}"
+                    Padding="20">
+                <Border.Shadow>
+                    <Shadow Brush="#000000" Offset="0,2" Radius="4" Opacity="0.05" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="16">
+                    <!-- Campo Nombre -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Nombre de la Tarea"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource SecondaryDarkText}" />
+                        <Border StrokeShape="RoundRectangle 8"
+                                StrokeThickness="1"
+                                Stroke="#CBD5E1"
+                                Padding="12,4"
+                                BackgroundColor="#F8FAFC">
+                            <Entry x:Name="NombreEntry"
+                                   Placeholder="Ej: Comprar despensa"
+                                   TextColor="{StaticResource Tertiary}"
+                                   FontSize="15" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Campo Descripción -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Descripción (Opcional)"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource SecondaryDarkText}" />
+                        <Border StrokeShape="RoundRectangle 8"
+                                StrokeThickness="1"
+                                Stroke="#CBD5E1"
+                                Padding="12,4"
+                                BackgroundColor="#F8FAFC"
+                                HeightRequest="120">
+                            <Editor x:Name="DescripcionEditor"
+                                    Placeholder="Ej: Comprar leche, huevos, verduras y pollo en el súper."
+                                    TextColor="{StaticResource Tertiary}"
+                                    FontSize="15"
+                                    AutoSize="Disabled"
+                                    VerticalOptions="Fill" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Botones de Acción -->
+            <VerticalStackLayout Spacing="12" Margin="0,10,0,0">
+                <!-- Botón Guardar -->
+                <Button x:Name="SaveBtn"
+                        Text="Guardar Tarea"
+                        Clicked="OnSaveClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        FontSize="15"
+                        HeightRequest="48"
+                        CornerRadius="24">
+                    <Button.Shadow>
+                        <Shadow Brush="#1E40AF" Offset="0,3" Radius="5" Opacity="0.25" />
+                    </Button.Shadow>
+                </Button>
+
+                <!-- Botón Eliminar (sólo visible al editar) -->
+                <Button x:Name="DeleteBtn"
+                        Text="Eliminar Tarea"
+                        Clicked="OnDeleteClicked"
+                        BackgroundColor="{StaticResource DeleteRed}"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        FontSize="15"
+                        HeightRequest="48"
+                        CornerRadius="24"
+                        IsVisible="False">
+                    <Button.Shadow>
+                        <Shadow Brush="#EF4444" Offset="0,3" Radius="5" Opacity="0.25" />
+                    </Button.Shadow>
+                </Button>
+
+                <!-- Botón Cancelar -->
+                <Button Text="Cancelar"
+                        Clicked="OnCancelClicked"
+                        BackgroundColor="#E2E8F0"
+                        TextColor="{StaticResource Tertiary}"
+                        FontAttributes="Bold"
+                        FontSize="15"
+                        HeightRequest="48"
+                        CornerRadius="24" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

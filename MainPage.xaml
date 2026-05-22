@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="App_Xamarin.MainPage"
+             xmlns:models="clr-namespace:App_Xamarin.Models"
+             Title="Mis Tareas"
+             BackgroundColor="{StaticResource AppBackground}">
+
+    <Grid RowDefinitions="Auto, *">
+        
+        <!-- Header con estadísticas rápidas -->
+        <Border Grid.Row="0"
+                Margin="16,16,16,8"
+                Padding="16"
+                StrokeShape="RoundRectangle 16"
+                StrokeThickness="0"
+                BackgroundColor="{StaticResource Primary}">
+            <Border.Shadow>
+                <Shadow Brush="#1E40AF" Offset="0,4" Radius="6" Opacity="0.2" />
+            </Border.Shadow>
+            
+            <Grid ColumnDefinitions="*">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Lista de Tareas"
+                           TextColor="White"
+                           FontSize="24"
+                           FontAttributes="Bold" />
+                    <Label x:Name="TasksCountLabel"
+                           Text="Cargando tareas..."
+                           TextColor="#E6F0FA"
+                           FontSize="14" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Contenedor Principal de la Lista -->
+        <Grid Grid.Row="1" Margin="0">
+            
+            <!-- Vista cuando la lista está vacía -->
+            <VerticalStackLayout x:Name="EmptyStateView"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="16"
+                                 IsVisible="False"
+                                 Padding="30">
+                <!-- Icono de Check Vectorial Diseñado en XAML -->
+                <Border WidthRequest="72"
+                        HeightRequest="72"
+                        StrokeShape="RoundRectangle 36"
+                        StrokeThickness="3"
+                        Stroke="{StaticResource Secondary}"
+                        HorizontalOptions="Center"
+                        BackgroundColor="#EFF6FF">
+                    <Label Text="✓"
+                           TextColor="{StaticResource Primary}"
+                           FontSize="34"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           Margin="0,-2,0,0"/>
+                </Border>
+                <Label Text="¡Todo al día!"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource SecondaryDarkText}"
+                       HorizontalOptions="Center"/>
+                <Label Text="No tienes ninguna tarea pendiente. Agrega una nueva presionando el botón (+)."
+                       FontSize="14"
+                       TextColor="{StaticResource Gray500}"
+                       HorizontalTextAlignment="Center"
+                       HorizontalOptions="Center"/>
+            </VerticalStackLayout>
+
+            <!-- ListView de Tareas -->
+            <ListView x:Name="TasksListView"
+                      HasUnevenRows="True"
+                      SeparatorVisibility="None"
+                      SelectionMode="None"
+                      ItemTapped="OnTaskTapped"
+                      IsVisible="True"
+                      BackgroundColor="Transparent"
+                      Margin="16,8,16,16">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="models:TaskItem">
+                        <ViewCell>
+                            <Grid Padding="0,0,0,12">
+                                <!-- SwipeView para gestos de borrar en móvil -->
+                                <SwipeView>
+                                    <SwipeView.RightItems>
+                                        <SwipeItems Mode="Reveal">
+                                            <SwipeItem Text="Eliminar"
+                                                       BackgroundColor="{StaticResource DeleteRed}"
+                                                       Invoked="OnSwipeDeleteInvoked"
+                                                       CommandParameter="{Binding .}"/>
+                                        </SwipeItems>
+                                    </SwipeView.RightItems>
+
+                                    <!-- Tarjeta de Tarea -->
+                                    <Border StrokeShape="RoundRectangle 12"
+                                            StrokeThickness="1"
+                                            Stroke="#E2E8F0"
+                                            BackgroundColor="{StaticResource CardBackground}"
+                                            Padding="16">
+                                        <Border.Shadow>
+                                            <Shadow Brush="#000000" Offset="0,2" Radius="4" Opacity="0.05" />
+                                        </Border.Shadow>
+                                        
+                                        <Grid ColumnDefinitions="Auto, *, Auto">
+                                            <!-- Checkbox de Completada -->
+                                            <CheckBox Grid.Column="0"
+                                                      IsChecked="{Binding Completada}"
+                                                      CheckedChanged="OnTaskCompletionChanged"
+                                                      BindingContext="{Binding .}"
+                                                      Color="{StaticResource Primary}"
+                                                      VerticalOptions="Center"
+                                                      Margin="0,0,12,0" />
+
+                                            <!-- Información de la Tarea -->
+                                            <VerticalStackLayout Grid.Column="1" 
+                                                                 Spacing="2"
+                                                                 VerticalOptions="Center">
+                                                <Label Text="{Binding Nombre}"
+                                                       FontSize="16"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{StaticResource Tertiary}"
+                                                       LineBreakMode="TailTruncation">
+                                                    <Label.Triggers>
+                                                        <!-- Tachar y atenuar el texto si está completada -->
+                                                        <DataTrigger TargetType="Label"
+                                                                     Binding="{Binding Completada}"
+                                                                     Value="True">
+                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                        <Setter Property="TextColor" Value="{StaticResource Gray400}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                                
+                                                <Label Text="{Binding Descripcion}"
+                                                       FontSize="13"
+                                                       TextColor="{StaticResource Gray500}"
+                                                       LineBreakMode="WordWrap"
+                                                       MaxLines="2">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label"
+                                                                     Binding="{Binding Completada}"
+                                                                     Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource Gray300}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </VerticalStackLayout>
+
+                                            <!-- Botón Editar / Detalle -->
+                                            <Button Grid.Column="2"
+                                                    Text="›"
+                                                    Clicked="OnEditTaskClicked"
+                                                    CommandParameter="{Binding .}"
+                                                    WidthRequest="32"
+                                                    HeightRequest="32"
+                                                    CornerRadius="16"
+                                                    Padding="0"
+                                                    FontSize="18"
+                                                    FontAttributes="Bold"
+                                                    BackgroundColor="#EFF6FF"
+                                                    TextColor="{StaticResource Primary}"
+                                                    VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </SwipeView>
+                            </Grid>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <!-- Botón de Acción Flotante (FAB) (+) -->
+            <Button Text="+"
+                    Clicked="OnAddTaskClicked"
+                    WidthRequest="56"
+                    HeightRequest="56"
+                    CornerRadius="28"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="White"
+                    FontSize="28"
+                    FontAttributes="Bold"
+                    HorizontalOptions="End"
+                    VerticalOptions="End"
+                    Margin="24"
+                    Padding="0">
+                <Button.Shadow>
+                    <Shadow Brush="#1E40AF" Offset="0,4" Radius="8" Opacity="0.35" />
+                </Button.Shadow>
+            </Button>
+            
+        </Grid>
+    </Grid>
+</ContentPage>
